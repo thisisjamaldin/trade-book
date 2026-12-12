@@ -1,0 +1,22 @@
+name: Supabase keep-alive
+
+# Free Supabase projects pause after ~1 week without activity.
+# This sends a tiny read request to the database twice a week.
+on:
+  schedule:
+    - cron: '17 6 * * 1,4'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query the shared journal table
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 20 --retry-all-errors \
+            "https://tbjjgyavmbhxtbhcnfsv.supabase.co/rest/v1/trade_journal_shared?select=id&limit=1" \
+            -H "apikey: sb_publishable_3WdZeF9BTaJaQwJ4VP4kzQ_u3QcEKvh" \
+            -H "Authorization: Bearer sb_publishable_3WdZeF9BTaJaQwJ4VP4kzQ_u3QcEKvh"
